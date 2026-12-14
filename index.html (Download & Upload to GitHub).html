@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="application-name" content="About Phone Studio" />
+    <meta name="apple-mobile-web-app-title" content="About Phone Studio" />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <title>About Phone Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .font-mono-dot {
+            font-family: 'Space Mono', monospace;
+        }
+        .phone-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .phone-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        .overscroll-credit {
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+            padding: 8px 6px;
+            opacity: 0.65;
+            letter-spacing: 0.01em;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <!-- Top Studio Header -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-extrabold text-sm">
+                    UI
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-white leading-tight">About Phone Studio</h1>
+                    <p class="text-[11px] text-slate-400">Made By @ImSpireee On YouTube With Help Of Gemini Canvas</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <span id="activeOsBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">
+                    realme UI 7.0
+                </span>
+                <button id="themeToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition cursor-pointer">
+                    <span id="themeLabel">Light Mode</span>
+                </button>
+                <button id="downloadScreenshotBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow transition cursor-pointer">
+                    Export PNG
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-xs bg-slate-900/95 border border-slate-700 text-white rounded-2xl px-4 py-3 shadow-2xl">
+        <div id="toastTitle" class="text-xs font-bold text-emerald-400">Updated</div>
+        <div id="toastMsg" class="text-xs text-slate-300 mt-0.5">Changes applied</div>
+    </div>
+
+    <!-- Main Studio Layout -->
+    <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- Left Column: Smartphone Frame -->
+        <section class="lg:col-span-5 flex flex-col items-center lg:sticky lg:top-20">
+            <div id="phoneChassisFrame" class="w-full max-w-[372px] rounded-[46px] p-[11px] bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-800 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] border border-zinc-600/50 transition-all duration-300">
+                <div id="phoneScreenCapture" class="relative w-full h-[740px] rounded-[36px] overflow-hidden flex flex-col justify-between transition-all duration-300 select-none bg-[#f4f5f7] text-slate-900">
+                    <!-- Cutouts: Punch-hole / Dynamic Island / Huawei Triple Hole -->
+                    <div id="punchHoleCamera" class="hidden absolute top-3 z-30 w-3.5 h-3.5 rounded-full bg-black ring-2 ring-white/15 shadow-inner pointer-events-none"></div>
+                    <div id="dynamicIslandPill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 h-7 px-3 rounded-full bg-black items-center justify-between gap-2 shadow-lg ring-1 ring-white/10 transition-all duration-300 cursor-pointer">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/90 shrink-0"></span>
+                        <span class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-zinc-700/80 flex items-center justify-center shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400/70"></span>
+                        </span>
+                    </div>
+                    <div id="tripleHoleCutout" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 items-center gap-1.5 pointer-events-none">
+                        <span class="w-2.5 h-2.5 rounded-full bg-black ring-1 ring-white/20"></span>
+                        <span class="w-3 h-3 rounded-full bg-black ring-1 ring-white/20"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-black ring-1 ring-white/20"></span>
+                    </div>
+
+                    <!-- Android Status Bar -->
+                    <div id="statusBar" class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold shrink-0 z-20">
+                        <div id="statusLeftGroup" class="flex items-center gap-1.5 transition-opacity duration-200">
+                            <span id="sbClock">9:41</span>
+                            <span id="sbNetSpeed" class="text-[9px] opacity-75">1.4 MB/s</span>
+                        </div>
+                        <div id="statusRightGroup" class="flex items-center gap-1.5 transition-opacity duration-200">
+                            <span id="sbSignal" class="text-[10px] font-bold">5G+</span>
+                            <svg id="sbWifiIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                                <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                            </svg>
+                            <div class="flex items-center gap-1">
+                                <span id="sbBatteryText" class="text-[10px]">88%</span>
+                                <div class="w-5 h-2.5 rounded-[3px] border border-current p-[1.5px] flex items-center">
+                                    <div id="sbBatteryFill" class="h-full bg-current rounded-[1px]" style="width:88%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- App Header Bar -->
+                    <div id="appHeader" class="px-5 py-2 flex items-center justify-between shrink-0 z-20">
+                        <div class="flex items-center gap-3">
+                            <button id="phoneBackBtn" type="button" title="Back to Top" class="p-1.5 -ml-1.5 rounded-full hover:bg-black/10 active:scale-95 transition cursor-pointer">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                                    <polyline points="12 19 5 12 12 5"></polyline>
+                                </svg>
+                            </button>
+                            <h2 id="screenTitle" class="text-[18px] font-semibold tracking-tight">About device</h2>
+                        </div>
+                        <span id="phoneHeaderTag" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-black/10">
+                            Device Info
+                        </span>
+                    </div>
+
+                    <!-- Scrollable Content with Elastic Bounce -->
+                    <div id="phoneBodyScroll" class="flex-1 overflow-y-auto phone-scroll px-3.5 pb-4 relative">
+                        <div id="phoneBounceWrapper" class="space-y-2.5">
+                            <div id="topBounceCredit" class="overscroll-credit">
+                                Made By @ImSpireee On YouTube With Help Of Gemini Canvas
+                            </div>
+
+                            <!-- Dynamic OS Content Container -->
+                            <div id="dynamicOsContainer" class="space-y-2.5"></div>
+
+                            <div id="bottomBounceCredit" class="overscroll-credit">
+                                Made By @ImSpireee On YouTube With Help Of Gemini Canvas
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Navigation Bar -->
+                    <div id="phoneNavBar" class="h-8 shrink-0 flex items-center justify-center px-6 z-20">
+                        <div id="navGesturePill" class="flex items-center justify-center w-full">
+                            <button type="button" data-nav-action="home" aria-label="Home Gesture" class="w-28 h-1 rounded-full bg-current/45 hover:bg-current/70 transition cursor-pointer"></button>
+                        </div>
+                        <div id="navButtonsThree" class="hidden w-full items-center justify-around text-xs opacity-80">
+                            <button type="button" data-nav-action="recents" class="px-3 py-1 rounded-lg hover:bg-black/10 cursor-pointer">☰</button>
+                            <button type="button" data-nav-action="home" class="px-3 py-1 rounded-lg hover:bg-black/10 cursor-pointer">○</button>
+                            <button type="button" data-nav-action="back" class="px-3 py-1 rounded-lg hover:bg-black/10 cursor-pointer">◁</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-3 text-center">
+                Scroll inside screen for Legacy &amp; All Brands • Pull top or bottom to bounce
+            </p>
+        </section>
+
+        <!-- Right Column: Customization Controls -->
+        <section class="lg:col-span-7 space-y-5">
+            <!-- OS Skin Selector -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">OS Skin &amp; UI Layout</h3>
+                        <p class="text-xs text-slate-400">Switch between major Android skins and layouts</p>
+                    </div>
+                    <select id="devicePresetSelect" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white font-medium focus:outline-none focus:border-emerald-400">
+                        <option value="">Load Device Preset...</option>
+                        <option value="gt7pro" selected>realme GT 7 Pro 5G (Curved)</option>
+                        <option value="s23ultra">Samsung Galaxy S23 Ultra (Boxy Rectangle)</option>
+                        <option value="s25ultra">Samsung Galaxy S25 Ultra (Flat Rounded)</option>
+                        <option value="pixel9">Google Pixel 9 Pro XL (Rounded)</option>
+                        <option value="nothing3">Nothing Phone (3) (Flat)</option>
+                        <option value="hyperos">Xiaomi 15 Ultra (Curved)</option>
+                        <option value="harmony">HUAWEI Mate 70 Pro+ (Quad-Curved)</option>
+                    </select>
+                </div>
+                <div id="osPresetGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Quick Custom Device Name -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-lg space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Custom Device Name</h3>
+                        <p class="text-xs text-slate-400">Type any name or tap a quick custom tag</p>
+                    </div>
+                    <button id="syncBannerTitleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-emerald-300 transition cursor-pointer">
+                        Sync Banner Title
+                    </button>
+                </div>
+                <input id="quickCustomNameInput" type="text" placeholder="Enter custom phone name..." class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none" />
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-custom-name="ImSpireee Custom Edition" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">@ImSpireee Edition</button>
+                    <button type="button" data-custom-name="Apex Ultra Pro Max 5G" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">Apex Ultra Pro Max</button>
+                    <button type="button" data-custom-name="Phantom X Gaming Phone" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">Phantom X Gaming</button>
+                    <button type="button" data-custom-name="Nebula Note 26 Ultra" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 cursor-pointer">Nebula Note 26</button>
+                </div>
+            </div>
+
+            <!-- Device Specifications Form -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-lg space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-white">Device Specifications</h3>
+                    <button id="resetDefaultsBtn" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer">
+                        Reset Defaults
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Device Name</label>
+                        <input id="inpDeviceName" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Banner Title</label>
+                        <input id="inpBannerTitle" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">OS Version Label</label>
+                        <input id="inpOsVersion" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Android Version (12–17)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="inpAndroidVersion" type="text" class="flex-1 min-w-0 bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                            <select id="selAndroidPreset" title="Android Version Preset" class="bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl px-2.5 py-2 text-xs text-emerald-300 font-semibold focus:outline-none">
+                                <option value="Android 17">17</option>
+                                <option value="Android 16" selected>16</option>
+                                <option value="Android 15">15</option>
+                                <option value="Android 14">14</option>
+                                <option value="Android 13">13</option>
+                                <option value="Android 12">12</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Storage Used (GB)</label>
+                        <input id="inpStorageUsed" type="number" step="0.1" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Storage Total (GB)</label>
+                        <input id="inpStorageTotal" type="number" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">RAM</label>
+                        <input id="inpRam" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Processor</label>
+                        <input id="inpProcessor" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Battery</label>
+                        <input id="inpBattery" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Camera</label>
+                        <input id="inpCamera" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Performance Booster</label>
+                        <input id="inpBoostEngine" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Build / Model Number</label>
+                        <input id="inpBuildNumber" type="text" class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Banner Image, Cutout & Status Bar Options -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-lg space-y-4">
+                <h3 class="text-sm font-bold text-white">Banner Wallpaper, Cutout &amp; Status Bar</h3>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white cursor-pointer transition">
+                        <span id="uploadLabelText">Upload Banner Image</span>
+                        <input id="bannerImageInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button id="clearBannerImageBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-semibold text-rose-300 cursor-pointer">
+                        Remove Photo
+                    </button>
+
+                    <label class="flex items-center gap-2 text-xs text-slate-300 ml-auto cursor-pointer">
+                        <input id="chkUseCustomGrad" type="checkbox" class="rounded accent-emerald-500" />
+                        <span>Custom Gradient</span>
+                    </label>
+                    <input id="gradColor1" type="color" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+                    <input id="gradColor2" type="color" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Camera Cutout</label>
+                        <select id="inpCameraPos" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+                            <option value="center">Center Hole</option>
+                            <option value="left">Left Hole</option>
+                            <option value="right">Right Hole</option>
+                            <option value="none">None</option>
+                            <option value="dynamic_island">Dynamic Island</option>
+                            <option value="huawei_triple">Huawei Triple Hole</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Navigation Bar</label>
+                        <select id="inpNavStyle" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+                            <option value="gesture">Gesture Bar</option>
+                            <option value="buttons">3 Buttons</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Phone Frame Shape</label>
+                        <select id="inpFrameShape" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+                            <option value="auto">Auto (By Preset)</option>
+                            <option value="curved">Curved Edge Flagship</option>
+                            <option value="rectangle">Boxy Rectangle (Ultra)</option>
+                            <option value="rounded">Standard Rounded</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Clock</label>
+                        <input id="inpClock" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="text-xs font-medium text-slate-300 block mb-1">Battery % &amp; Net</label>
+                        <div class="flex gap-1.5">
+                            <input id="inpBatLevel" type="number" min="1" max="100" class="w-16 bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white" />
+                            <input id="inpNetworkType" type="text" class="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white" />
+                        </div>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer pb-2 sm:col-span-2">
+                        <input id="chkShowWifi" type="checkbox" checked class="rounded accent-emerald-500" />
+                        <span>Show Wi-Fi &amp; Network Speed</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const OS_PROFILES = {
+            realme7: { id: 'realme7', name: 'realme UI 7.0', shortName: 'realme UI', versionLabel: '7.0', layout: 'bento', accent: '#10b981', bannerGrad: 'linear-gradient(135deg, #047857 0%, #0f766e 50%, #0f172a 100%)' },
+            coloros17: { id: 'coloros17', name: 'ColorOS 17', shortName: 'ColorOS', versionLabel: '17.0', layout: 'bento', accent: '#6366f1', bannerGrad: 'linear-gradient(135deg, #4338ca 0%, #9333ea 55%, #1e1b4b 100%)' },
+            coloros15: { id: 'coloros15', name: 'ColorOS 15', shortName: 'ColorOS', versionLabel: '15.0', layout: 'bento', accent: '#2563eb', bannerGrad: 'linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 55%, #0f172a 100%)' },
+            oxygenos: { id: 'oxygenos', name: 'OxygenOS 15', shortName: 'OxygenOS', versionLabel: '15.0', layout: 'bento', accent: '#ef4444', bannerGrad: 'linear-gradient(135deg, #b91c1c 0%, #450a0a 60%, #09090b 100%)' },
+            hyperos: { id: 'hyperos', name: 'HyperOS 2.0', shortName: 'HyperOS', versionLabel: '2.0', layout: 'bento', accent: '#f97316', bannerGrad: 'linear-gradient(135deg, #ea580c 0%, #1e293b 65%, #09090b 100%)' },
+            miui14: { id: 'miui14', name: 'MIUI 14', shortName: 'MIUI', versionLabel: '14.0', layout: 'miui_split', accent: '#fb923c', bannerGrad: 'linear-gradient(135deg, #ea580c 0%, #f59e0b 100%)' },
+            miui12: { id: 'miui12', name: 'MIUI 12.5', shortName: 'MIUI', versionLabel: '12.5', layout: 'miui_split', accent: '#38bdf8', bannerGrad: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)' },
+            oneui: { id: 'oneui', name: 'Samsung One UI', shortName: 'One UI', versionLabel: '7.0', layout: 'oneui', accent: '#3b82f6', bannerGrad: 'linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)' },
+            pixel: { id: 'pixel', name: 'Pixel Material You', shortName: 'Pixel UI', versionLabel: '16', layout: 'pixel', accent: '#34d399', bannerGrad: 'linear-gradient(135deg, #059669 0%, #065f46 100%)' },
+            nothing: { id: 'nothing', name: 'Nothing OS', shortName: 'Nothing OS', versionLabel: '3.0', layout: 'nothing', accent: '#ef4444', bannerGrad: 'linear-gradient(135deg, #27272a 0%, #09090b 100%)' },
+            harmonyos: { id: 'harmonyos', name: 'HarmonyOS', shortName: 'HarmonyOS', versionLabel: '4.2', layout: 'emui_style', accent: '#0284c7', bannerGrad: 'linear-gradient(135deg, #0369a1 0%, #1d4ed8 55%, #0f172a 100%)' },
+            emui: { id: 'emui', name: 'EMUI', shortName: 'EMUI', versionLabel: '14.2', layout: 'emui_style', accent: '#e11d48', bannerGrad: 'linear-gradient(135deg, #be123c 0%, #4c0519 100%)' },
+            hios: { id: 'hios', name: 'HiOS', shortName: 'HiOS', versionLabel: '14.5', layout: 'bento', accent: '#06b6d4', bannerGrad: 'linear-gradient(135deg, #0891b2 0%, #0f172a 100%)' },
+            xos: { id: 'xos', name: 'XOS', shortName: 'XOS', versionLabel: '14.5', layout: 'bento', accent: '#8b5cf6', bannerGrad: 'linear-gradient(135deg, #7c3aed 0%, #0f172a 100%)' }
+        };
+
+        const DEVICE_PRESETS = {
+            gt7pro: { id: 'gt7pro', name: 'realme GT 7 Pro 5G', osKey: 'realme7', frameShape: 'curved', deviceName: 'realme GT 7 Pro 5G', bannerTitle: 'GT 7 PRO 5G', osVersion: '7.0', androidVersion: 'Android 16', storageUsed: 142.8, storageTotal: 512, ram: '12 GB + 12 GB Virtual', processor: 'Snapdragon 8 Elite', battery: '6500 mAh (TYP)', camera: '50MP Sony IMX906 + 50MP Tele + 8MP UW', boostEngine: 'Flux Engine', buildNumber: 'RMX5010_16.0.0.412(EX01)' },
+            s23ultra: { id: 's23ultra', name: 'Samsung Galaxy S23 Ultra', osKey: 'oneui', frameShape: 'rectangle', deviceName: 'Samsung Galaxy S23 Ultra', bannerTitle: 'GALAXY S23 ULTRA', osVersion: '6.1', androidVersion: 'Android 14', storageUsed: 186.5, storageTotal: 512, ram: '12 GB', processor: 'Snapdragon 8 Gen 2 for Galaxy', battery: '5000 mAh', camera: '200MP Main + 10MP 10x + 10MP 3x + 12MP UW', boostEngine: 'None', buildNumber: 'UP1A.231005.007.S918BXXU6CXH7' },
+            pixel9: { id: 'pixel9', name: 'Google Pixel 9 Pro XL', osKey: 'pixel', frameShape: 'rounded', deviceName: 'Pixel 9 Pro XL', bannerTitle: 'PIXEL 9 PRO XL', osVersion: '16', androidVersion: 'Android 16', storageUsed: 118.4, storageTotal: 256, ram: '16 GB', processor: 'Google Tensor G4', battery: '5060 mAh', camera: '50MP Main + 48MP UW + 48MP 5x Tele', boostEngine: 'None', buildNumber: 'BP1A.250305.019' },
+            s25ultra: { id: 's25ultra', name: 'Samsung Galaxy S25 Ultra', osKey: 'oneui', frameShape: 'rounded', deviceName: 'Samsung Galaxy S25 Ultra', bannerTitle: 'GALAXY S25 ULTRA', osVersion: '7.0', androidVersion: 'Android 15', storageUsed: 204.2, storageTotal: 512, ram: '12 GB', processor: 'Snapdragon 8 Elite for Galaxy', battery: '5000 mAh', camera: '200MP Main + 50MP 5x + 50MP UW + 10MP 3x', boostEngine: 'None', buildNumber: 'UP1A.231005.007.S938BXXU1' },
+            nothing3: { id: 'nothing3', name: 'Nothing Phone (3)', osKey: 'nothing', frameShape: 'rounded', deviceName: 'Nothing Phone (3)', bannerTitle: 'PHONE (3)', osVersion: '3.0', androidVersion: 'Android 15', storageUsed: 96.5, storageTotal: 256, ram: '12 GB', processor: 'Snapdragon 8s Gen 3', battery: '5000 mAh', camera: '50MP Main + 50MP Periscope + 50MP UW', boostEngine: 'None', buildNumber: 'A15-250115-1840' },
+            hyperos: { id: 'hyperos', name: 'Xiaomi 15 Ultra', osKey: 'hyperos', frameShape: 'curved', deviceName: 'Xiaomi 15 Ultra', bannerTitle: '15 ULTRA', osVersion: '2.0', androidVersion: 'Android 15', storageUsed: 188.0, storageTotal: 512, ram: '16 GB', processor: 'Snapdragon 8 Elite', battery: '5410 mAh', camera: '50MP Leica + 200MP Periscope + 50MP Tele + 50MP UW', boostEngine: 'WildBoost / JoyUI Turbo', buildNumber: 'OS2.0.104.0.VOAMIXM' },
+            harmony: { id: 'harmony', name: 'HUAWEI Mate 70 Pro+', osKey: 'harmonyos', frameShape: 'curved', deviceName: 'HUAWEI Mate 70 Pro+', bannerTitle: 'MATE 70 PRO+', osVersion: 'NEXT', androidVersion: 'Android 15', storageUsed: 176.3, storageTotal: 512, ram: '16 GB RAM', processor: 'Kirin 9100', battery: '5700 mAh', camera: '50MP XMAGE Variable Aperture + 48MP Macro Tele', boostEngine: 'GPU Turbo', buildNumber: 'NEXT.0.0.125(SP1C00E120R4P2)' }
+        };
+
+        const ALL_SERIES_EXAMPLES = [
+            { label: 'HUAWEI Mate Series', badge: 'Mate', preset: { osKey: 'harmonyos', deviceName: 'HUAWEI Mate 70 Pro+', bannerTitle: 'MATE 70 PRO+', osVersion: 'NEXT', androidVersion: 'Android 15', processor: 'Kirin 9100', battery: '5700 mAh', camera: '50MP XMAGE + 48MP Tele', boostEngine: 'GPU Turbo', buildNumber: 'NEXT.0.0.125(SP1C00)', cameraPos: 'huawei_triple' } },
+            { label: 'HUAWEI Pura / P Series', badge: 'Pura/P', preset: { osKey: 'harmonyos', deviceName: 'HUAWEI Pura 70 Ultra', bannerTitle: 'PURA 70 ULTRA', osVersion: 'NEXT', androidVersion: 'Android 15', processor: 'Kirin 9010', battery: '5200 mAh', camera: '50MP Pop-out + 50MP Macro', boostEngine: 'GPU Turbo', buildNumber: 'NEXT.0.0.92(SP2C00)', cameraPos: 'center' } },
+            { label: 'HUAWEI nova Series', badge: 'nova', preset: { osKey: 'emui', deviceName: 'HUAWEI nova 13 Pro', bannerTitle: 'NOVA 13 PRO', osVersion: '14.2', androidVersion: 'Android 14', processor: 'Kirin 8000', battery: '5000 mAh', camera: '50MP Adjustable Aperture + 60MP Front', boostEngine: 'GPU Turbo', buildNumber: '14.2.0.118(C00E110R2P4)', cameraPos: 'center' } },
+            { label: 'realme GT Series', badge: 'GT', preset: { osKey: 'realme7', deviceName: 'realme GT 7 Pro 5G', bannerTitle: 'GT 7 PRO 5G', osVersion: '7.0', androidVersion: 'Android 16', processor: 'Snapdragon 8 Elite', battery: '6500 mAh (TYP)', camera: '50MP Sony IMX906 + 50MP Tele', boostEngine: 'Flux Engine', buildNumber: 'RMX5010_16.0.0.412(EX01)', cameraPos: 'center' } },
+            { label: 'realme Number Series', badge: 'Number', preset: { osKey: 'realme7', deviceName: 'realme 14 Pro+ 5G', bannerTitle: '14 PRO+ 5G', osVersion: '7.0', androidVersion: 'Android 16', processor: 'Snapdragon 7s Gen 3', battery: '6000 mAh (TYP)', camera: '50MP IMX896 OIS + 50MP 3x Periscope', boostEngine: 'Flux Engine', buildNumber: 'RMX5051_16.0.0.210(EX01)', cameraPos: 'center' } },
+            { label: 'realme P Series', badge: 'P Series', preset: { osKey: 'realme7', deviceName: 'realme P3 Pro 5G', bannerTitle: 'P3 PRO 5G', osVersion: '7.0', androidVersion: 'Android 16', processor: 'Snapdragon 7s Gen 3', battery: '6000 mAh (TYP)', camera: '50MP Sony IMX896 OIS + 2MP', boostEngine: 'Flux Engine', buildNumber: 'RMX5032_16.0.0.184(EX01)', cameraPos: 'center' } },
+            { label: 'realme C Series', badge: 'C Series', preset: { osKey: 'realme7', deviceName: 'realme C75 5G', bannerTitle: 'C75 5G', osVersion: '7.0', androidVersion: 'Android 15', processor: 'Dimensity 6300', battery: '6000 mAh (TYP)', camera: '32MP Main + Front 8MP', boostEngine: 'Flux Engine', buildNumber: 'RMX3943_15.0.0.112(EX01)', cameraPos: 'center' } },
+            { label: 'realme Narzo Series', badge: 'Narzo', preset: { osKey: 'realme7', deviceName: 'realme Narzo 70 Turbo 5G', bannerTitle: 'NARZO 70 TURBO', osVersion: '7.0', androidVersion: 'Android 15', processor: 'Dimensity 7300 Energy', battery: '5000 mAh (TYP)', camera: '50MP + 2MP Rear • 16MP Front', boostEngine: 'Flux Engine', buildNumber: 'RMX5003_16.0.5.1310(EX01)', cameraPos: 'center' } },
+            { label: 'OPPO Find Series', badge: 'Find', preset: { osKey: 'coloros17', deviceName: 'OPPO Find X8 Ultra', bannerTitle: 'FIND X8 ULTRA', osVersion: '17.0', androidVersion: 'Android 17', processor: 'Snapdragon 8 Elite', battery: '6000 mAh (TYP)', camera: '50MP 1-inch + Dual 50MP Tele', boostEngine: 'HyperBoost', buildNumber: 'CPH2691_17.0.0.201(EX01)', cameraPos: 'center' } },
+            { label: 'OPPO Reno Series', badge: 'Reno', preset: { osKey: 'coloros15', deviceName: 'OPPO Reno13 Pro 5G', bannerTitle: 'RENO13 PRO 5G', osVersion: '15.0', androidVersion: 'Android 15', processor: 'Dimensity 8350', battery: '5800 mAh (TYP)', camera: '50MP OIS + 50MP 3.5x Tele + 8MP UW', boostEngine: 'HyperBoost', buildNumber: 'CPH2699_15.0.0.305(EX01)', cameraPos: 'center' } },
+            { label: 'OnePlus Flagship Series', badge: 'OnePlus', preset: { osKey: 'oxygenos', deviceName: 'OnePlus 13', bannerTitle: 'ONEPLUS 13', osVersion: '15.0', androidVersion: 'Android 15', processor: 'Snapdragon 8 Elite', battery: '6000 mAh Glacier', camera: '50MP Hasselblad + 50MP 3x + 50MP UW', boostEngine: 'Trinity Engine', buildNumber: 'CPH2655_15.0.0.402(EX01)', cameraPos: 'left' } },
+            { label: 'Xiaomi Ultra / Flagship', badge: 'Xiaomi', preset: { osKey: 'hyperos', deviceName: 'Xiaomi 15 Ultra', bannerTitle: '15 ULTRA', osVersion: '2.0', androidVersion: 'Android 15', processor: 'Snapdragon 8 Elite', battery: '5410 mAh', camera: '50MP Leica + 200MP Periscope', boostEngine: 'WildBoost / JoyUI Turbo', buildNumber: 'OS2.0.104.0.VOAMIXM', cameraPos: 'center' } },
+            { label: 'Samsung Galaxy S Series', badge: 'Galaxy S', preset: { osKey: 'oneui', deviceName: 'Samsung Galaxy S25 Ultra', bannerTitle: 'GALAXY S25 ULTRA', osVersion: '7.0', androidVersion: 'Android 15', processor: 'Snapdragon 8 Elite for Galaxy', battery: '5000 mAh', camera: '200MP + 50MP 5x + 50MP UW + 10MP 3x', boostEngine: 'None', buildNumber: 'UP1A.231005.007.S938BXXU1', cameraPos: 'center' } },
+            { label: 'Google Pixel Series', badge: 'Pixel', preset: { osKey: 'pixel', deviceName: 'Pixel 9 Pro XL', bannerTitle: 'PIXEL 9 PRO XL', osVersion: '16', androidVersion: 'Android 16', processor: 'Google Tensor G4', battery: '5060 mAh', camera: '50MP + 48MP UW + 48MP 5x', boostEngine: 'None', buildNumber: 'BP1A.250305.019', cameraPos: 'center' } },
+            { label: 'Nothing Phone Series', badge: 'Nothing', preset: { osKey: 'nothing', deviceName: 'Nothing Phone (3)', bannerTitle: 'PHONE (3)', osVersion: '3.0', androidVersion: 'Android 15', processor: 'Snapdragon 8s Gen 3', battery: '5000 mAh', camera: '50MP Main + 50MP Periscope + 50MP UW', boostEngine: 'None', buildNumber: 'A15-250115-1840', cameraPos: 'center' } },
+            { label: 'TECNO Phantom / Camon', badge: 'TECNO', preset: { osKey: 'hios', deviceName: 'TECNO CAMON 30 Premier', bannerTitle: 'CAMON 30 PREMIER', osVersion: '14.5', androidVersion: 'Android 14', processor: 'Dimensity 8200 Ultimate', battery: '5000 mAh', camera: '50MP Sony IMX890 + 50MP 3x Tele', boostEngine: 'Dar-Link Engine', buildNumber: 'CH9-H891-Android14', cameraPos: 'center' } },
+            { label: 'Infinix NOTE / GT Series', badge: 'Infinix', preset: { osKey: 'xos', deviceName: 'Infinix GT 20 Pro', bannerTitle: 'GT 20 PRO', osVersion: '14.5', androidVersion: 'Android 14', processor: 'Dimensity 8200 Ultimate', battery: '5000 mAh', camera: '108MP OIS + 2MP + 2MP', boostEngine: 'Dar-Link Engine', buildNumber: 'X6871-H891-Android14', cameraPos: 'center' } }
+        ];
+
+        const LEGACY_PRESETS = [
+            { label: 'Xiaomi Mi 11 (MIUI 12.5)', badge: 'MIUI 12.5', preset: { osKey: 'miui12', deviceName: 'Mi 11 5G', bannerTitle: 'MI 11 5G', osVersion: '12.5', androidVersion: 'Android 12', processor: 'Snapdragon 888', battery: '4600 mAh', camera: '108MP + 13MP UW + 5MP Telemacro', boostEngine: 'WildBoost / JoyUI Turbo', buildNumber: 'V12.5.8.0.RKBCNXM', cameraPos: 'left' } },
+            { label: 'Redmi Note 11 Pro (MIUI 14)', badge: 'MIUI 14', preset: { osKey: 'miui14', deviceName: 'Redmi Note 11 Pro', bannerTitle: 'NOTE 11 PRO', osVersion: '14.0', androidVersion: 'Android 13', processor: 'Helio G96', battery: '5000 mAh', camera: '108MP + 8MP UW + 2MP Macro', boostEngine: 'WildBoost / JoyUI Turbo', buildNumber: 'V14.0.4.0.TGDMIXM', cameraPos: 'center' } },
+            { label: 'HUAWEI P40 Pro (EMUI)', badge: 'EMUI', preset: { osKey: 'emui', deviceName: 'HUAWEI P40 Pro', bannerTitle: 'P40 PRO', osVersion: '12.0', androidVersion: 'Android 12', processor: 'Kirin 990 5G', battery: '4200 mAh', camera: '50MP Ultra Vision + 40MP Cine + 12MP 5x', boostEngine: 'GPU Turbo', buildNumber: '12.0.0.236(C432E3R4P2)', cameraPos: 'left' } },
+            { label: 'realme GT Neo 2 (Legacy)', badge: 'Legacy', preset: { osKey: 'realme7', deviceName: 'realme GT Neo 2 5G', bannerTitle: 'GT NEO 2', osVersion: '7.0', androidVersion: 'Android 13', processor: 'Snapdragon 870', battery: '5000 mAh', camera: '64MP + 8MP UW + 2MP Macro', boostEngine: 'Flux Engine', buildNumber: 'RMX3370_13.1.0.500(EX01)', cameraPos: 'left' } },
+            { label: 'Samsung Galaxy S21 Ultra', badge: 'Legacy', preset: { osKey: 'oneui', deviceName: 'Samsung Galaxy S21 Ultra 5G', bannerTitle: 'GALAXY S21 ULTRA', osVersion: '6.1', androidVersion: 'Android 14', processor: 'Exynos 2100', battery: '5000 mAh', camera: '108MP + 10MP 10x + 10MP 3x + 12MP UW', boostEngine: 'None', buildNumber: 'G998BXXU9EXB1', cameraPos: 'center' } },
+            { label: 'Google Pixel 6 Pro', badge: 'Legacy', preset: { osKey: 'pixel', deviceName: 'Pixel 6 Pro', bannerTitle: 'PIXEL 6 PRO', osVersion: '14', androidVersion: 'Android 14', processor: 'Google Tensor', battery: '5003 mAh', camera: '50MP + 48MP 4x + 12MP UW', boostEngine: 'None', buildNumber: 'AP2A.240905.003', cameraPos: 'center' } },
+            { label: 'OnePlus 9 Pro', badge: 'Legacy', preset: { osKey: 'oxygenos', deviceName: 'OnePlus 9 Pro', bannerTitle: 'ONEPLUS 9 PRO', osVersion: '14.0', androidVersion: 'Android 14', processor: 'Snapdragon 888', battery: '4500 mAh', camera: '48MP Hasselblad + 50MP UW + 8MP Tele', boostEngine: 'Trinity Engine', buildNumber: 'LE2121_14.0.0.600(EX01)', cameraPos: 'left' } }
+        ];
+
+        const state = {
+            osKey: 'realme7',
+            frameShape: 'curved',
+            frameShapeOverride: 'auto',
+            deviceName: 'realme GT 7 Pro 5G',
+            bannerTitle: 'GT 7 PRO 5G',
+            osVersion: '7.0',
+            androidVersion: 'Android 16',
+            storageUsed: 142.8,
+            storageTotal: 512,
+            ram: '12 GB + 12 GB Virtual',
+            processor: 'Snapdragon 8 Elite',
+            battery: '6500 mAh (TYP)',
+            camera: '50MP Sony IMX906 + 50MP Tele + 8MP UW',
+            boostEngine: 'Flux Engine',
+            buildNumber: 'RMX5010_16.0.0.412(EX01)',
+            darkMode: false,
+            clock: '9:41',
+            batteryLevel: 88,
+            networkType: '5G+',
+            cameraPos: 'center',
+            navStyle: 'gesture',
+            showWifi: true,
+            customBannerUrl: '',
+            useCustomGrad: false,
+            gradColor1: '#059669',
+            gradColor2: '#0f172a',
+            dynamicIslandExpanded: false
+        };
+
+        let toastTimer = null;
+        function showToast(title, msg) {
+            const toast = document.getElementById('toastBanner');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2400);
+        }
+
+        function getAndroidMajor() {
+            const m = String(state.androidVersion || '').match(/\b(17|16|15|14|13|12)\b/);
+            return m ? m[1] : '16';
+        }
+
+        function buildOsPresetButtons() {
+            const grid = document.getElementById('osPresetGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            Object.values(OS_PROFILES).forEach(os => {
+                const active = state.osKey === os.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-3 py-2 rounded-2xl text-xs font-semibold text-left border transition flex items-center gap-2 cursor-pointer ${
+                    active
+                        ? 'bg-emerald-500/15 border-emerald-400 text-white shadow-sm'
+                        : 'bg-slate-800/80 border-slate-700/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${os.accent}"></span>
+                    <span class="truncate">${os.name}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    state.osKey = os.id;
+                    state.osVersion = os.versionLabel;
+                    buildOsPresetButtons();
+                    syncInputsFromState();
+                    renderPhoneScreen();
+                    showToast('OS Style', os.name);
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        function buildInPhoneScrollableCatalog(cardBg, subText, divider) {
+            const renderPillRows = (list, accentColor) => list.map(item => `
+                <button type="button" data-inphone-preset='${JSON.stringify({ label: item.label, preset: item.preset }).replace(/'/g, "&#39;")}' class="w-full py-2.5 px-4 flex items-center justify-between gap-2 text-left hover:bg-current/5 active:scale-[0.99] transition cursor-pointer">
+                    <div class="min-w-0">
+                        <div class="text-[12px] font-semibold truncate">${item.preset.deviceName}</div>
+                        <div class="text-[10px] ${subText} truncate">${item.label} • ${item.preset.androidVersion}</div>
+                    </div>
+                    <span class="text-[9px] font-bold px-2 py-0.5 rounded-full text-white shrink-0" style="background:${accentColor}">${item.badge}</span>
+                </button>
+            `).join('');
+
+            return `
+                <div class="pt-1">
+                    <div class="px-1 pb-1.5 flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider ${subText}">All Brands &amp; Series</span>
+                        <span class="text-[10px] ${subText}">Tap to load</span>
+                    </div>
+                    <div class="rounded-[20px] ${cardBg} divide-y ${divider} overflow-hidden">
+                        ${renderPillRows(ALL_SERIES_EXAMPLES, '#059669')}
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <div class="px-1 pb-1.5 flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider ${subText}">Legacy All Brands</span>
+                        <span class="text-[10px] ${subText}">Classic builds</span>
+                    </div>
+                    <div class="rounded-[20px] ${cardBg} divide-y ${divider} overflow-hidden">
+                        ${renderPillRows(LEGACY_PRESETS, '#d97706')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildBannerHTML(os) {
+            const is12Or13 = /\b(12|13)\b/.test(String(state.androidVersion || ''));
+            const isHarmony = os.id === 'harmonyos' || os.id === 'emui';
+            const majorVer = Number(getAndroidMajor());
+            const isHarmonyNext = os.id === 'harmonyos' && majorVer >= 15;
+
+            const bgStyle = state.useCustomGrad
+                ? `background: linear-gradient(135deg, ${state.gradColor1}, ${state.gradColor2});`
+                : `background: ${os.bannerGrad};`;
+
+            const imgOverlay = state.customBannerUrl
+                ? `<img src="${state.customBannerUrl}" alt="Custom Banner" class="absolute inset-0 w-full h-full object-cover" />
+                   <div class="absolute inset-0 bg-black/30"></div>`
+                : (is12Or13
+                    ? `<img src="1000220934.jpg" alt="Android 12/13 Wallpaper" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />
+                       <div class="absolute inset-0 bg-black/25"></div>`
+                    : '');
+
+            const displayOsName = isHarmonyNext ? 'HarmonyOS NEXT' : os.shortName;
+            const displayOsVer = isHarmonyNext
+                ? (state.buildNumber || 'NEXT.0.0.70(SP3C00E70R4P14log)')
+                : (state.osVersion || os.versionLabel);
+
+            return `
+                <div class="relative rounded-[22px] overflow-hidden p-4 min-h-[168px] flex flex-col justify-between shadow-sm" style="${bgStyle}">
+                    ${imgOverlay}
+                    <div class="relative z-10 text-center text-white/95 text-[11px] font-bold tracking-wide uppercase">
+                        ${isHarmony ? state.deviceName : (state.bannerTitle || state.deviceName)}
+                    </div>
+                    <div class="relative z-10 my-2 text-center text-white">
+                        <div class="${isHarmonyNext ? 'text-[22px] tracking-tight' : 'text-[26px] tracking-tight'} leading-none font-extrabold drop-shadow">${displayOsName}</div>
+                        <div class="${isHarmonyNext ? 'text-[10px] font-mono-dot mt-1.5 opacity-95' : 'text-[13px] font-semibold mt-1 opacity-95'}">${displayOsVer}</div>
+                    </div>
+                    <div class="relative z-10 text-center text-[11px] font-semibold text-white/95">
+                        ${isHarmonyNext ? 'HarmonyOS Core • Version up to date' : `${state.androidVersion} • Version up to date`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPhoneScreen() {
+            const os = OS_PROFILES[state.osKey] || OS_PROFILES.realme7;
+            const isDark = state.darkMode;
+
+            const chassisEl = document.getElementById('phoneChassisFrame');
+            const screenEl = document.getElementById('phoneScreenCapture');
+            const cardBg = isDark ? 'bg-zinc-900 text-zinc-100' : 'bg-white text-slate-900';
+            const subText = isDark ? 'text-zinc-400' : 'text-[#686d76]';
+            const divider = isDark ? 'divide-zinc-800/90' : 'divide-slate-100';
+
+            let resolvedShape = state.frameShapeOverride !== 'auto'
+                ? state.frameShapeOverride
+                : (state.frameShape || 'rounded');
+            if (state.frameShapeOverride === 'auto' && /s22 ultra|s23 ultra|s24 ultra|note\s*20|note\s*10/i.test(state.deviceName || '')) {
+                resolvedShape = 'rectangle';
+            }
+
+            let outerFrameClass = 'w-full max-w-[372px] rounded-[46px] p-[11px] bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-800 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] border border-zinc-600/50 transition-all duration-300';
+            let innerRadiusClass = 'rounded-[36px]';
+
+            if (resolvedShape === 'rectangle') {
+                outerFrameClass = 'w-full max-w-[372px] rounded-[14px] p-[9px] bg-gradient-to-b from-zinc-700 via-zinc-900 to-zinc-800 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] border border-zinc-500/60 transition-all duration-300';
+                innerRadiusClass = 'rounded-[7px]';
+            } else if (resolvedShape === 'curved') {
+                outerFrameClass = 'w-full max-w-[372px] rounded-[50px] px-[7px] py-[10px] bg-gradient-to-r from-zinc-600 via-zinc-900 to-zinc-600 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85),inset_0_0_0_1px_rgba(255,255,255,0.2)] border border-zinc-500/50 transition-all duration-300';
+                innerRadiusClass = 'rounded-[42px]';
+            }
+
+            if (chassisEl) chassisEl.className = outerFrameClass;
+            screenEl.className = `relative w-full h-[740px] ${innerRadiusClass} overflow-hidden flex flex-col justify-between transition-all duration-300 select-none ${
+                isDark ? 'bg-zinc-950 text-zinc-100' : 'bg-[#f4f5f7] text-slate-900'
+            }`;
+
+            document.getElementById('sbClock').textContent = state.clock || '9:41';
+            const batNum = Math.max(1, Math.min(100, Number(state.batteryLevel) || 88));
+            document.getElementById('sbBatteryText').textContent = `${batNum}%`;
+            document.getElementById('sbBatteryFill').style.width = `${batNum}%`;
+            document.getElementById('sbSignal').textContent = state.networkType;
+            document.getElementById('sbWifiIcon').classList.toggle('hidden', !state.showWifi);
+            document.getElementById('sbNetSpeed').classList.toggle('hidden', !state.showWifi);
+
+            const punchHole = document.getElementById('punchHoleCamera');
+            const islandEl = document.getElementById('dynamicIslandPill');
+            const tripleHole = document.getElementById('tripleHoleCutout');
+            const leftStatus = document.getElementById('statusLeftGroup');
+            const rightStatus = document.getElementById('statusRightGroup');
+
+            punchHole.classList.add('hidden');
+            punchHole.classList.remove('left-1/2', '-translate-x-1/2', 'left-12', 'right-12');
+            islandEl.classList.add('hidden');
+            islandEl.classList.remove('flex');
+            tripleHole.classList.add('hidden');
+            tripleHole.classList.remove('flex');
+            leftStatus.classList.remove('opacity-0');
+            rightStatus.classList.remove('opacity-0');
+
+            if (state.cameraPos === 'center') {
+                punchHole.classList.remove('hidden');
+                punchHole.classList.add('left-1/2', '-translate-x-1/2');
+            } else if (state.cameraPos === 'left') {
+                punchHole.classList.remove('hidden');
+                punchHole.classList.add('left-12');
+            } else if (state.cameraPos === 'right') {
+                punchHole.classList.remove('hidden');
+                punchHole.classList.add('right-12');
+            } else if (state.cameraPos === 'dynamic_island') {
+                islandEl.classList.remove('hidden');
+                islandEl.classList.add('flex');
+                islandEl.style.width = state.dynamicIslandExpanded ? '164px' : '108px';
+                leftStatus.classList.add('opacity-0');
+                rightStatus.classList.add('opacity-0');
+            } else if (state.cameraPos === 'huawei_triple') {
+                tripleHole.classList.remove('hidden');
+                tripleHole.classList.add('flex');
+            }
+
+            document.getElementById('navButtonsThree').classList.toggle('hidden', state.navStyle !== 'buttons');
+            document.getElementById('navGesturePill').classList.toggle('hidden', state.navStyle === 'buttons');
+            document.getElementById('navGesturePill').classList.toggle('flex', state.navStyle !== 'buttons');
+
+            const used = Math.max(0, Number(state.storageUsed) || 0);
+            const total = Math.max(1, Number(state.storageTotal) || 512);
+            const pct = Math.min(100, Math.round((used / total) * 100));
+
+            const boostRow = state.boostEngine && state.boostEngine !== 'None'
+                ? `<div class="py-3 px-4 flex items-center justify-between gap-3">
+                        <span class="text-[13px] ${subText}">Performance booster</span>
+                        <span class="text-[13px] font-medium text-right">${state.boostEngine}</span>
+                   </div>`
+                : '';
+
+            let bodyHTML = '';
+
+            if (os.layout === 'pixel') {
+                bodyHTML = `
+                    <div class="rounded-[24px] px-4 py-3.5 ${cardBg}">
+                        <div class="text-[12px] ${subText}">Device name</div>
+                        <div class="text-[15px] font-semibold mt-0.5">${state.deviceName}</div>
+                    </div>
+                    <div class="rounded-[24px] ${cardBg} divide-y ${divider} overflow-hidden">
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Android version</span>
+                            <span class="text-[13px] font-medium">${state.androidVersion}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Storage</span>
+                            <span class="text-[13px] font-medium">${used} GB / ${total} GB</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Processor</span>
+                            <span class="text-[13px] font-medium text-right">${state.processor}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">RAM</span>
+                            <span class="text-[13px] font-medium text-right">${state.ram}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Build number</span>
+                            <span class="text-[13px] font-medium text-right break-all">${state.buildNumber}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (os.layout === 'emui_style') {
+                const majorVer = Number(getAndroidMajor());
+                const isNext = os.id === 'harmonyos' && majorVer >= 15;
+
+                if (isNext) {
+                    bodyHTML = `
+                        ${buildBannerHTML(os)}
+                        <div class="rounded-[20px] ${cardBg} divide-y ${divider} overflow-hidden">
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">Device name</span>
+                                <span class="text-[13px] font-semibold text-right">${state.deviceName}</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">HarmonyOS version</span>
+                                <span class="text-[13px] font-medium">HarmonyOS NEXT (${state.osVersion || 'NEXT'})</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">Storage</span>
+                                <span class="text-[13px] font-medium">${used} GB / ${total} GB</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">Processor</span>
+                                <span class="text-[13px] font-medium text-right">${state.processor}</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">RAM</span>
+                                <span class="text-[13px] font-medium text-right">${state.ram}</span>
+                            </div>
+                            ${boostRow}
+                        </div>
+                    `;
+                } else {
+                    bodyHTML = `
+                        <div class="py-5 text-center">
+                            <div class="text-[28px] font-extrabold tracking-[0.22em] uppercase">${os.shortName}</div>
+                            <div class="text-[12px] ${subText} mt-1">${state.osVersion || os.versionLabel} • ${state.androidVersion}</div>
+                        </div>
+                        <div class="rounded-[18px] ${cardBg} divide-y ${divider} overflow-hidden">
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">Device name</span>
+                                <span class="text-[13px] font-medium text-right">${state.deviceName}</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">Storage</span>
+                                <span class="text-[13px] font-medium">${used} GB / ${total} GB</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">Processor</span>
+                                <span class="text-[13px] font-medium text-right">${state.processor}</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">RAM</span>
+                                <span class="text-[13px] font-medium text-right">${state.ram}</span>
+                            </div>
+                            <div class="py-3 px-4 flex justify-between gap-3">
+                                <span class="text-[13px] ${subText}">Battery</span>
+                                <span class="text-[13px] font-medium">${state.battery}</span>
+                            </div>
+                            ${boostRow}
+                        </div>
+                    `;
+                }
+            } else if (os.layout === 'oneui') {
+                bodyHTML = `
+                    <div class="rounded-[26px] p-5 ${cardBg} flex flex-col items-center">
+                        <div class="flex items-end justify-center gap-3.5 py-2">
+                            <div class="w-[74px] h-[152px] rounded-[16px] border-[2.5px] border-zinc-500/70 bg-gradient-to-b from-sky-900 via-indigo-950 to-slate-950 flex flex-col justify-between p-2 shadow-md">
+                                <div class="w-2 h-2 rounded-full bg-black/80 ring-1 ring-white/20 mx-auto"></div>
+                                <div class="text-center">
+                                    <div class="text-[11px] font-bold text-white tracking-tight">${state.clock || '9:41'}</div>
+                                    <div class="text-[7px] text-sky-200/80 mt-0.5">One UI</div>
+                                </div>
+                                <div class="w-6 h-0.5 rounded-full bg-white/40 mx-auto"></div>
+                            </div>
+                            <div class="w-[74px] h-[152px] rounded-[16px] border-[2.5px] border-zinc-500/70 bg-gradient-to-br from-slate-700 via-zinc-800 to-slate-900 p-2.5 flex flex-col justify-between shadow-md">
+                                <div class="flex flex-col gap-2">
+                                    <span class="w-4 h-4 rounded-full bg-zinc-950 border-2 border-zinc-400/70 flex items-center justify-center">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400/70"></span>
+                                    </span>
+                                    <span class="w-4 h-4 rounded-full bg-zinc-950 border-2 border-zinc-400/70 flex items-center justify-center">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400/70"></span>
+                                    </span>
+                                    <span class="w-4 h-4 rounded-full bg-zinc-950 border-2 border-zinc-400/70 flex items-center justify-center">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/70"></span>
+                                    </span>
+                                </div>
+                                <div class="text-[7px] font-bold tracking-widest uppercase text-zinc-300/80 text-center">SAMSUNG</div>
+                            </div>
+                            <div class="flex flex-col items-center mb-1">
+                                <div class="w-1.5 h-2 rounded-t-full bg-zinc-400"></div>
+                                <div class="w-1.5 h-28 bg-gradient-to-b from-zinc-300 via-slate-400 to-zinc-600 shadow-sm"></div>
+                                <div class="w-0 h-0 border-l-[3px] border-l-transparent border-r-[3px] border-r-transparent border-t-[5px] border-t-zinc-500"></div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-[16px] font-bold text-center tracking-tight">${state.deviceName}</div>
+                        <div class="text-[12px] ${subText} mt-0.5">${os.name} ${state.osVersion || os.versionLabel}</div>
+                    </div>
+                    <div class="rounded-[24px] ${cardBg} divide-y ${divider} overflow-hidden">
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Storage</span>
+                            <span class="text-[13px] font-medium">${used} GB / ${total} GB</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Memory</span>
+                            <span class="text-[13px] font-medium">${state.ram}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Processor</span>
+                            <span class="text-[13px] font-medium text-right">${state.processor}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Camera</span>
+                            <span class="text-[13px] font-medium text-right">${state.camera}</span>
+                        </div>
+                    </div>
+                `;
+            } else if (os.layout === 'nothing') {
+                const numericAndroid = getAndroidMajor();
+                bodyHTML = `
+                    <div class="rounded-[24px] p-3.5 ${cardBg} border border-current/10">
+                        <div class="grid grid-cols-12 gap-3 items-center">
+                            <div class="col-span-5 flex justify-center">
+                                <div class="relative w-[104px] h-[206px] rounded-[20px] border-2 border-zinc-400/80 bg-gradient-to-br from-zinc-100 via-slate-200/80 to-zinc-300/90 dark:from-zinc-800 dark:via-zinc-900 dark:to-black p-2.5 flex flex-col justify-between shadow-sm">
+                                    <div class="flex items-start justify-between">
+                                        <div class="w-12 h-8 rounded-full bg-zinc-200/90 dark:bg-zinc-800 border border-zinc-400/70 flex items-center justify-around px-1.5">
+                                            <span class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-zinc-500 flex items-center justify-center">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-sky-400/70"></span>
+                                            </span>
+                                            <span class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-zinc-500 flex items-center justify-center">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400/70"></span>
+                                            </span>
+                                        </div>
+                                        <div class="w-7 h-7 rounded-full border-[1.5px] border-zinc-400/80"></div>
+                                    </div>
+                                    <div class="my-1 flex-1 mx-1 rounded-xl border border-zinc-400/50 bg-white/40 dark:bg-white/5 flex flex-col justify-between p-1.5 relative">
+                                        <div class="flex items-center justify-between">
+                                            <div class="w-8 h-1 rounded-full bg-zinc-400/70"></div>
+                                            <div class="w-1.5 h-1.5 rounded-full bg-red-500"></div>
+                                        </div>
+                                        <div class="w-10 h-10 mx-auto rounded-full border border-zinc-400/60 flex items-center justify-center">
+                                            <div class="w-4 h-4 rounded-full border border-zinc-400/60"></div>
+                                        </div>
+                                        <div class="w-7 h-1 mx-auto rounded-full bg-zinc-400/70"></div>
+                                    </div>
+                                    <div class="text-[6px] font-mono-dot tracking-widest uppercase text-center ${subText}">
+                                        NOTHING
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-span-7 space-y-2 text-left">
+                                <div>
+                                    <div class="text-[10px] font-mono-dot ${subText}">Device:</div>
+                                    <div class="text-[11px] font-mono-dot font-bold leading-tight">${state.deviceName}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-mono-dot ${subText}">Processor:</div>
+                                    <div class="text-[11px] font-mono-dot font-bold leading-tight">${state.processor}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-mono-dot ${subText}">Camera</div>
+                                    <div class="text-[10px] font-mono-dot font-semibold leading-tight">${state.camera}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-mono-dot ${subText}">Ram</div>
+                                    <div class="text-[11px] font-mono-dot font-bold leading-tight">${state.ram}</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-mono-dot ${subText}">Storage</div>
+                                    <div class="text-[11px] font-mono-dot font-bold leading-tight">${used} GB / ${total} GB</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-mono-dot ${subText}">Battery</div>
+                                    <div class="text-[11px] font-mono-dot font-bold leading-tight">${state.battery}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-[18px] ${cardBg} divide-y ${divider} overflow-hidden">
+                        <div class="py-2.5 px-4">
+                            <div class="text-[12px] font-medium">Android version</div>
+                            <div class="text-[11px] font-mono-dot ${subText} mt-0.5">${numericAndroid} (${state.androidVersion})</div>
+                        </div>
+                        <div class="py-2.5 px-4">
+                            <div class="text-[12px] font-medium">Nothing OS version</div>
+                            <div class="text-[11px] font-mono-dot ${subText} mt-0.5">${state.osVersion || os.versionLabel}</div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-[18px] ${cardBg} px-4 py-2.5">
+                        <div class="text-[12px] font-medium">Model number</div>
+                        <div class="text-[11px] font-mono-dot ${subText} mt-0.5">${state.buildNumber}</div>
+                    </div>
+
+                    <div class="rounded-[18px] ${cardBg} px-4 py-2.5">
+                        <div class="text-[12px] font-medium">IMEI 1</div>
+                        <div class="text-[11px] font-mono-dot ${subText} mt-0.5">12345678910111214</div>
+                    </div>
+                `;
+            } else if (os.layout === 'miui_split') {
+                bodyHTML = `
+                    <div class="grid grid-cols-12 gap-2.5">
+                        <div class="col-span-5 rounded-[22px] p-3.5 ${cardBg} flex flex-col justify-between relative overflow-hidden">
+                            <span class="self-start text-[10px] font-bold px-2.5 py-0.5 rounded-full text-white" style="background:${os.accent}">
+                                ${os.shortName} ${state.osVersion || os.versionLabel}
+                            </span>
+                            <div class="my-3">
+                                <div class="text-[13px] font-bold leading-snug">${state.deviceName}</div>
+                                <div class="text-[11px] ${subText} mt-1">${state.androidVersion}</div>
+                            </div>
+                        </div>
+                        <div class="col-span-7 flex flex-col gap-2.5">
+                            <div class="rounded-[22px] p-3.5 ${cardBg}">
+                                <div class="text-[11px] ${subText}">Storage</div>
+                                <div class="text-[13px] font-bold mt-0.5">${used} GB / ${total} GB</div>
+                                <div class="w-full h-1.5 rounded-full bg-slate-500/20 mt-2 overflow-hidden">
+                                    <div class="h-full rounded-full" style="width:${pct}%; background:${os.accent}"></div>
+                                </div>
+                            </div>
+                            <div class="rounded-[22px] p-3.5 ${cardBg}">
+                                <div class="text-[11px] ${subText}">Processor</div>
+                                <div class="text-[13px] font-bold mt-0.5 truncate">${state.processor}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-[22px] ${cardBg} divide-y ${divider} overflow-hidden">
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">RAM</span>
+                            <span class="text-[13px] font-medium">${state.ram}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Battery</span>
+                            <span class="text-[13px] font-medium">${state.battery}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Cameras</span>
+                            <span class="text-[13px] font-medium text-right">${state.camera}</span>
+                        </div>
+                        ${boostRow}
+                    </div>
+                `;
+            } else {
+                bodyHTML = `
+                    ${buildBannerHTML(os)}
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="rounded-[20px] p-3.5 ${cardBg}">
+                            <div class="w-4 h-6 rounded-[4px] border-[1.7px] mb-2" style="border-color:${os.accent}"></div>
+                            <div class="text-[12px] ${subText}">Device name</div>
+                            <div class="text-[13px] font-bold mt-0.5 leading-snug">${state.deviceName}</div>
+                        </div>
+                        <div class="rounded-[20px] p-3.5 ${cardBg}">
+                            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden mb-2.5 flex">
+                                <div class="h-full transition-all duration-300" style="width:${Math.min(pct, 55)}%; background:#3b82f6"></div>
+                                <div class="h-full transition-all duration-300" style="width:${Math.max(0, Math.min(pct - 55, 25))}%; background:#f59e0b"></div>
+                                <div class="h-full transition-all duration-300" style="width:${Math.max(0, pct - 80)}%; background:#10b981"></div>
+                            </div>
+                            <div class="text-[12px] ${subText}">Storage</div>
+                            <div class="text-[13px] font-bold mt-0.5">${used} GB / ${total} GB</div>
+                        </div>
+                    </div>
+                    <div class="rounded-[20px] ${cardBg} divide-y ${divider} overflow-hidden">
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Processor</span>
+                            <span class="text-[13px] font-medium text-right">${state.processor}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Battery</span>
+                            <span class="text-[13px] font-medium">${state.battery}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">RAM</span>
+                            <span class="text-[13px] font-medium text-right">${state.ram}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Cameras</span>
+                            <span class="text-[13px] font-medium text-right">${state.camera}</span>
+                        </div>
+                        <div class="py-3 px-4 flex justify-between gap-3">
+                            <span class="text-[13px] ${subText}">Software Version</span>
+                            <span class="text-[13px] font-medium text-right break-all">${state.buildNumber}</span>
+                        </div>
+                        ${boostRow}
+                    </div>
+                `;
+            }
+
+            bodyHTML += buildInPhoneScrollableCatalog(cardBg, subText, divider);
+
+            const container = document.getElementById('dynamicOsContainer');
+            container.innerHTML = bodyHTML;
+            document.getElementById('activeOsBadge').textContent = os.name;
+
+            container.querySelectorAll('[data-inphone-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    try {
+                        const payload = JSON.parse(btn.getAttribute('data-inphone-preset'));
+                        Object.assign(state, payload.preset);
+                        buildOsPresetButtons();
+                        syncInputsFromState();
+                        renderPhoneScreen();
+                        document.getElementById('phoneBodyScroll').scrollTop = 0;
+                        showToast(payload.label, payload.preset.deviceName);
+                    } catch (_) {}
+                });
+            });
+        }
+
+        function syncInputsFromState() {
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val ?? '';
+            };
+            setVal('inpDeviceName', state.deviceName);
+            setVal('quickCustomNameInput', state.deviceName);
+            setVal('inpBannerTitle', state.bannerTitle);
+            setVal('inpOsVersion', state.osVersion);
+            setVal('inpAndroidVersion', state.androidVersion);
+            setVal('selAndroidPreset', `Android ${getAndroidMajor()}`);
+            setVal('inpStorageUsed', state.storageUsed);
+            setVal('inpStorageTotal', state.storageTotal);
+            setVal('inpRam', state.ram);
+            setVal('inpProcessor', state.processor);
+            setVal('inpBattery', state.battery);
+            setVal('inpCamera', state.camera);
+            setVal('inpBoostEngine', state.boostEngine);
+            setVal('inpBuildNumber', state.buildNumber);
+            setVal('inpClock', state.clock);
+            setVal('inpBatLevel', state.batteryLevel);
+            setVal('inpNetworkType', state.networkType);
+            setVal('inpCameraPos', state.cameraPos);
+            setVal('inpNavStyle', state.navStyle);
+            setVal('inpFrameShape', state.frameShapeOverride);
+            setVal('gradColor1', state.gradColor1);
+            setVal('gradColor2', state.gradColor2);
+            const wifiChk = document.getElementById('chkShowWifi');
+            if (wifiChk) wifiChk.checked = Boolean(state.showWifi);
+            const gradChk = document.getElementById('chkUseCustomGrad');
+            if (gradChk) gradChk.checked = Boolean(state.useCustomGrad);
+        }
+
+        function initOverscrollBounce() {
+            const scrollEl = document.getElementById('phoneBodyScroll');
+            const wrapperEl = document.getElementById('phoneBounceWrapper');
+            if (!scrollEl || !wrapperEl) return;
+
+            let startY = 0;
+            let pullOffset = 0;
+            let pulling = false;
+
+            const resetBounce = () => {
+                pulling = false;
+                pullOffset = 0;
+                wrapperEl.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+                wrapperEl.style.transform = 'translateY(0px)';
+            };
+
+            scrollEl.addEventListener('touchstart', (e) => {
+                if (!e.touches.length) return;
+                startY = e.touches[0].clientY;
+                pulling = true;
+                wrapperEl.style.transition = 'none';
+            }, { passive: true });
+
+            scrollEl.addEventListener('touchmove', (e) => {
+                if (!pulling || !e.touches.length) return;
+                const dy = e.touches[0].clientY - startY;
+                const atTop = scrollEl.scrollTop <= 0 && dy > 0;
+                const atBottom = (scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 2) && dy < 0;
+
+                if (atTop || atBottom) {
+                    pullOffset = Math.max(-64, Math.min(64, dy * 0.35));
+                    wrapperEl.style.transform = `translateY(${pullOffset}px)`;
+                }
+            }, { passive: true });
+
+            scrollEl.addEventListener('touchend', resetBounce);
+            scrollEl.addEventListener('touchcancel', resetBounce);
+            scrollEl.addEventListener('wheel', () => {
+                if (pullOffset !== 0) resetBounce();
+            }, { passive: true });
+        }
+
+        async function exportPhoneScreenshot() {
+            const target = document.getElementById('phoneScreenCapture');
+            if (!target || typeof html2canvas !== 'function') {
+                showToast('Export Failed', 'Screenshot renderer unavailable');
+                return;
+            }
+            try {
+                showToast('Rendering PNG', 'Capturing About Phone screen...');
+                const canvas = await html2canvas(target, {
+                    backgroundColor: null,
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+                const link = document.createElement('a');
+                const safeName = (state.deviceName || 'about-phone').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                link.download = `${safeName}-${state.osKey}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Saved PNG', `${link.download} downloaded`);
+            } catch (err) {
+                showToast('Export Error', err && err.message ? err.message : 'Could not export image');
+            }
+        }
+
+        function initStudio() {
+            buildOsPresetButtons();
+            syncInputsFromState();
+            initOverscrollBounce();
+            renderPhoneScreen();
+
+            document.getElementById('devicePresetSelect')?.addEventListener('change', (e) => {
+                const chosen = DEVICE_PRESETS[e.target.value];
+                if (!chosen) return;
+                Object.assign(state, chosen);
+                buildOsPresetButtons();
+                syncInputsFromState();
+                renderPhoneScreen();
+                showToast('Preset Loaded', chosen.name);
+            });
+
+            document.querySelectorAll('[data-custom-name]').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const customName = chip.getAttribute('data-custom-name') || '';
+                    state.deviceName = customName;
+                    syncInputsFromState();
+                    renderPhoneScreen();
+                    showToast('Custom Name', customName);
+                });
+            });
+
+            document.getElementById('syncBannerTitleBtn')?.addEventListener('click', () => {
+                state.bannerTitle = (state.deviceName || '').toUpperCase();
+                syncInputsFromState();
+                renderPhoneScreen();
+                showToast('Banner Synced', state.bannerTitle);
+            });
+
+            document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+                state.darkMode = !state.darkMode;
+                document.getElementById('themeLabel').textContent = state.darkMode ? 'Dark Mode' : 'Light Mode';
+                renderPhoneScreen();
+            });
+
+            document.getElementById('chkShowWifi')?.addEventListener('change', (e) => {
+                state.showWifi = e.target.checked;
+                renderPhoneScreen();
+            });
+
+            document.getElementById('dynamicIslandPill')?.addEventListener('click', () => {
+                state.dynamicIslandExpanded = !state.dynamicIslandExpanded;
+                renderPhoneScreen();
+            });
+
+            const fileInput = document.getElementById('bannerImageInput');
+            const clearImgBtn = document.getElementById('clearBannerImageBtn');
+            fileInput?.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    state.customBannerUrl = ev.target?.result || '';
+                    clearImgBtn?.classList.remove('hidden');
+                    const labelText = document.getElementById('uploadLabelText');
+                    if (labelText) labelText.textContent = file.name;
+                    renderPhoneScreen();
+                    showToast('Banner Uploaded', file.name);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            clearImgBtn?.addEventListener('click', () => {
+                state.customBannerUrl = '';
+                if (fileInput) fileInput.value = '';
+                clearImgBtn.classList.add('hidden');
+                const labelText = document.getElementById('uploadLabelText');
+                if (labelText) labelText.textContent = 'Upload Banner Image';
+                renderPhoneScreen();
+                showToast('Banner Cleared', 'Reverted to default wallpaper');
+            });
+
+            document.getElementById('chkUseCustomGrad')?.addEventListener('change', (e) => {
+                state.useCustomGrad = e.target.checked;
+                renderPhoneScreen();
+            });
+            document.getElementById('gradColor1')?.addEventListener('input', (e) => {
+                state.gradColor1 = e.target.value;
+                if (state.useCustomGrad) renderPhoneScreen();
+            });
+            document.getElementById('gradColor2')?.addEventListener('input', (e) => {
+                state.gradColor2 = e.target.value;
+                if (state.useCustomGrad) renderPhoneScreen();
+            });
+
+            const bindInput = (id, key, transform = (v) => v) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('input', (e) => {
+                    state[key] = transform(e.target.value);
+                    if (key === 'deviceName') {
+                        document.getElementById('quickCustomNameInput').value = e.target.value;
+                    }
+                    renderPhoneScreen();
+                });
+                el.addEventListener('change', (e) => {
+                    state[key] = transform(e.target.value);
+                    renderPhoneScreen();
+                });
+            };
+
+            bindInput('inpDeviceName', 'deviceName');
+            document.getElementById('quickCustomNameInput')?.addEventListener('input', (e) => {
+                state.deviceName = e.target.value;
+                document.getElementById('inpDeviceName').value = e.target.value;
+                renderPhoneScreen();
+            });
+            bindInput('inpBannerTitle', 'bannerTitle');
+            bindInput('inpOsVersion', 'osVersion');
+            bindInput('inpAndroidVersion', 'androidVersion');
+            document.getElementById('selAndroidPreset')?.addEventListener('change', (e) => {
+                state.androidVersion = e.target.value;
+                document.getElementById('inpAndroidVersion').value = e.target.value;
+                renderPhoneScreen();
+            });
+            bindInput('inpStorageUsed', 'storageUsed', (v) => parseFloat(v) || 0);
+            bindInput('inpStorageTotal', 'storageTotal', (v) => parseInt(v, 10) || 512);
+            bindInput('inpRam', 'ram');
+            bindInput('inpProcessor', 'processor');
+            bindInput('inpBattery', 'battery');
+            bindInput('inpCamera', 'camera');
+            bindInput('inpBoostEngine', 'boostEngine');
+            bindInput('inpBuildNumber', 'buildNumber');
+            bindInput('inpClock', 'clock');
+            bindInput('inpBatLevel', 'batteryLevel', (v) => parseInt(v, 10) || 88);
+            bindInput('inpNetworkType', 'networkType');
+            bindInput('inpCameraPos', 'cameraPos');
+            bindInput('inpNavStyle', 'navStyle');
+            bindInput('inpFrameShape', 'frameShapeOverride');
+
+            document.getElementById('phoneBackBtn')?.addEventListener('click', () => {
+                document.getElementById('phoneBodyScroll').scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('About device', 'Scrolled to top');
+            });
+            document.querySelectorAll('[data-nav-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('phoneBodyScroll').scrollTo({ top: 0, behavior: 'smooth' });
+                    showToast('About device', 'Returned to top of About Phone');
+                });
+            });
+
+            document.getElementById('resetDefaultsBtn')?.addEventListener('click', () => {
+                Object.assign(state, DEVICE_PRESETS.gt7pro, {
+                    darkMode: false,
+                    frameShapeOverride: 'auto',
+                    customBannerUrl: '',
+                    useCustomGrad: false,
+                    cameraPos: 'center',
+                    navStyle: 'gesture'
+                });
+                clearImgBtn.classList.add('hidden');
+                document.getElementById('uploadLabelText').textContent = 'Upload Banner Image';
+                document.getElementById('chkUseCustomGrad').checked = false;
+                document.getElementById('themeLabel').textContent = 'Light Mode';
+                buildOsPresetButtons();
+                syncInputsFromState();
+                renderPhoneScreen();
+                showToast('Reset Complete', 'Restored default settings');
+            });
+
+            document.getElementById('downloadScreenshotBtn')?.addEventListener('click', exportPhoneScreenshot);
+        }
+
+        window.addEventListener('DOMContentLoaded', initStudio);
+    </script>
+</body>
+</html>
